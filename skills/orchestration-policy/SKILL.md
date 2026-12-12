@@ -101,4 +101,4 @@ when one item is blocked. Confirm requested external results and disclose
 outstanding work. Distinguish ticket acceptance, merge readiness, release
 readiness and actual deployment. A reviewed PR awaiting human approval can
 satisfy a PR request while a separate release gate remains open.
- Stop once the requested work and its gates are met.
+Stop once the requested work and its gates are met.
