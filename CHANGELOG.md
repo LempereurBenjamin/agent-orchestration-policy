@@ -2,11 +2,10 @@
 
 ## 2.0.0 (unreleased)
 
-- Add selectable Sol/Terra and Sol/DeepSeek profiles, with binding verification.
-- Support one parent Goal for bounded backlogs, durable progress and reviewed PRs.
-- Make execution and independent PR review proportional while preserving safety,
-  cumulative budgets, recovery and human merge approval.
-- Document pinned package upgrades and compatibility limitations.
+- Make direct execution the default and support native delegation at any level.
+- Retire role-based routing, fixed execution patterns and procedural templates.
+- Preserve independent PR review, evidence, recovery and human merge approval.
+- Replace the old global policy section when upgrading the packaged skill.
 
 ## 1.0.0
 

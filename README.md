@@ -1,131 +1,44 @@
-# Pi-Orca orchestration policy
+# Agent execution policy
 
-This repository distributes the global Pi instructions and the `orchestration-policy`
-skill used to coordinate non-trivial engineering work with Pi and Orca. The policy
-defines role boundaries, bounded graphs and correction loops, candidate-specific
-evidence, independent review, recovery, and closure. It selects the smallest sufficient
-execution pattern, uses a rough proportionality budget in existing execution state, and
-stops when acceptance and required gates are satisfied.
+Work directly by default. Use native agents, Pi, Orca or another authorized
+runtime when it helps. The policy defines what must hold at delivery and
+leaves execution choices to the agent.
 
-## Contents
+[AGENTS.md](AGENTS.md) provides the everyday instructions.
+[The skill](skills/orchestration-policy/SKILL.md) covers consequential work,
+independent review, evidence and recovery. No routing profile or companion
+extension is needed.
 
-- `AGENTS.md` is the global Pi instruction baseline.
-- `skills/orchestration-policy/` is the policy skill and its on-demand references.
-- `package.json` exposes only that skill as a Pi Git package; it does not install
-  the global `AGENTS.md`.
-- `COMPATIBILITY.md` records the supported capability contract.
+For example, “Fix the parser and run its tests” can stay in one context.
+“Open a PR for the fix” also calls for independent review of the final change
+and verification of the published PR. Human merge approval remains separate.
 
-Git commits and release tags identify policy bundles. Do not add a bundle version
-inside policy documents.
+## Install in Pi
 
-## Routing
-
-New objectives classify the initial Lead family, then select `sol-terra` or
-`sol-deepseek` for OpenAI routing. The configurable default is `sol-terra` until
-DeepSeek's live binding is verified. The recorded profile stays fixed through recovery;
-Anthropic remains available. See the authoritative `model-routing.md` and
-`COMPATIBILITY.md` for binding, fallback, and unverified runtime capabilities.
-
-A single ticket can use `/goal Routing: sol-deepseek. Implement ticket S-XX,
-validate, review and open a PR for human approval. Do not merge.` A bounded backlog
-can use `/goal Routing: sol-terra. Implement every ticket in release X, open a
-separate reviewed PR for each, continue through the backlog, and do not merge.`
-One parent Goal remains active until every requested deliverable is ready.
-
-## Install as a Pi Git package
-
-After obtaining access to this private repository, install a reviewed commit or
-release tag. The v1 baseline is `v1.0.0`; v2 is unreleased until its tag exists. Pi discovers the skill from the package manifest:
+Choose a reviewed Git commit or release tag. Replace the placeholder below.
 
 ```sh
 pi install git:github.com/LempereurBenjamin/agent-orchestration-policy@<reviewed-tag-or-commit>
 pi list
 ```
 
-Review and merge the package checkout's `AGENTS.md` into your existing
-`~/.pi/agent/AGENTS.md`. Pi does not install that file for you. Preserve unrelated
-local instructions and keep credentials, provider settings, sessions, and logs out
-of the repository. Use `pi list` to locate the package checkout and verify its
-`skills/orchestration-policy/SKILL.md`; the package does not need a symlink into
-the standard global skill directory. Run `scripts/verify-policy.sh` from that
-checkout before using a new bundle.
+The package exposes only the skill. Locate the checkout with `pi list`,
+run `scripts/verify-policy.sh` there and merge its `AGENTS.md` guidance into
+`~/.pi/agent/AGENTS.md` by hand. Preserve unrelated local instructions.
+Restart Pi and confirm the skill is discoverable.
 
-Do not load a package copy and a manually installed copy of
-`orchestration-policy` for the same new objective. If migrating an existing Pi
-installation, first reconcile any active objectives pinned to the manual bundle,
-then retire that copy from Pi's discovery path and restart Pi for new objectives.
-Do not silently migrate active work.
+For manual installation, clone the reviewed revision separately and link
+its `skills/orchestration-policy` directory at
+`~/.pi/agent/skills/orchestration-policy`. Apply the same global instructions.
+Use one installation method at a time.
 
-## Manual setup on macOS
+## Upgrade or roll back
 
-Pi's standard global agent directory is `~/.pi/agent`. If you do not use Pi's
-package manager, keep the repository clone separate from runtime state:
+Select the desired reviewed revision through Pi package management or in the
+manual clone. Update the global instructions and skill together. **Replace
+the previous policy section** so old worker prohibitions, routing requirements
+and references do not survive alongside the new instructions. Repeat the
+installation checks. Keep the prior revision available for active work.
 
-```sh
-git clone https://github.com/LempereurBenjamin/agent-orchestration-policy.git \
-  "$HOME/.pi/agent/vendor/agent-orchestration-policy"
-
-mkdir -p "$HOME/.pi/agent/skills"
-ln -s "$HOME/.pi/agent/vendor/agent-orchestration-policy/skills/orchestration-policy" \
-  "$HOME/.pi/agent/skills/orchestration-policy"
-```
-
-Then review and merge this repository's `AGENTS.md` into your existing
-`~/.pi/agent/AGENTS.md`. Do not overwrite an existing global instruction file;
-preserve local instructions that do not conflict with this policy. The policy's
-standard path remains:
-
-```text
-~/.pi/agent/skills/orchestration-policy/SKILL.md
-```
-
-Before use, verify the link resolves and the repository passes its checks:
-
-```sh
-test -f "$HOME/.pi/agent/skills/orchestration-policy/SKILL.md"
-"$HOME/.pi/agent/vendor/agent-orchestration-policy/scripts/verify-policy.sh"
-```
-
-## Updating
-
-For a new objective, update only to a reviewed commit or release tag, rerun the
-verification script, and restart Pi. Pi does not advance a pinned Git package ref
-with `pi update`; select a new reviewed ref through Pi package management. An active
-objective stays pinned to its recorded policy bundle until a migration is explicitly
-recorded under the policy's recovery procedure.
-
-For a manual clone:
-
-```sh
-cd "$HOME/.pi/agent/vendor/agent-orchestration-policy"
-git fetch --tags origin
-git checkout <reviewed-tag-or-commit>
-scripts/verify-policy.sh
-```
-
-## Versioning and rollback
-
-Release identities are immutable annotated Git tags `vMAJOR.MINOR.PATCH` and
-commit SHAs; `package.json` must match its release tag. Major changes break routing,
-execution, lifecycle or policy contracts; minor changes add compatible capabilities;
-patch changes preserve behavior. Never move a release tag. For a new installation or
-upgrade, pin the desired released tag (for example `@v2.0.0` only after release).
-Rollback by removing the installed package through Pi package management and
-reinstalling the earlier pinned release:
-
-```sh
-pi install git:github.com/LempereurBenjamin/agent-orchestration-policy@v1.0.0
-```
-
- Preserve active objectives on
-their recorded bundle and follow the explicit migration procedure if needed. Do not
-create the v2 tag until review, merge and applicable compatibility checks pass.
-
-## Source boundary
-
-This repository intentionally contains only distributable instructions and policy
-references. Never commit `~/.pi/agent` wholesale. In particular, credentials,
-OAuth data, provider/model state, extensions, sessions, logs, and review artifacts
-remain local runtime state.
-
-See `CONTRIBUTING.md` for policy changes and `SECURITY.md` for security reporting.
+See [compatibility and migration](COMPATIBILITY.md), [contributing](CONTRIBUTING.md)
+and [security](SECURITY.md).
